@@ -41,7 +41,7 @@ function stats(){
 function manage(){
  let list=Q.filter(x=>(!filter||x.c===filter)&&(page==='flag'?x.special:archive?rec(x.id).bad&&!rec(x.id).wrong:rec(x.id)[page]))
  return '<div class="tools"><select id="filter"><option value="0">全部章节</option>'+chapters.map((n,i)=>'<option value="'+(i+1)+'" '+(filter===i+1?'selected':'')+'>'+chapter(i+1)+' '+esc(n)+'</option>').join('')+'</select>'+(page==='wrong'?B('archive',archive?'待复习':'历史错题','soft'):'')+(!archive&&page!=='cut'?B('start:'+page+(filter?filter:''),'开始练习','primary',!list.length):'')+'</div>'+
- (page==='flag'?'<p>原截图中答错的 19 道题。答题后可查看纠错依据，课程分类推定题已标注。</p>':'')+
+ (page==='flag'?'<p>原截图中答错的 19 道题。答题后可查看纠错依据，第 31 题按参考答案判分。</p>':'')+
  (list.length?list.map(x=>{let r=rec(x.id);return '<div class="card entry"><small>'+chapter(x.c)+' · 组内第 '+x.k.split('.')[1]+' 题 · '+x.type+(r.cut?' · 已斩':'')+(r.master?' · 已掌握':'')+'</small><p>'+rich(x.q)+'</p>'+'<small>答错 '+(r.bad||0)+' 次　答对 '+(r.good||0)+' 次　'+(r.time?new Date(r.time).toLocaleString():'尚未作答')+'</small><div class="tools">'+B('start:one'+x.id,'单题练习','soft')+(page==='flag'?'':B('toggle:'+page+':'+x.id,archive?'重新加入':page==='cut'?'恢复题目':page==='star'?'取消收藏':'移除错题','text'))+'</div></div>'}).join(''):'<div class="card empty">'+badge(page)+'<h2>暂无'+(archive?'历史错题':pages[page].replace('我的','').replace('错题本','错题'))+'</h2>'+B('page:home','返回首页','soft')+'</div>')
 }
 function settings(quick=false){
@@ -85,7 +85,7 @@ function quiz(top=true){
  '<section class="card question"><div class="line"><b>'+(s.pos+1)+' / '+s.ids.length+'</b><small>本轮正确率 '+rate(s)+'</small>'+B('map',icon('grid')+'答题卡','text')+'</div>'+bar(s.pos+1,s.ids.length)+'<div class="meta"><b>'+x.type+'题</b>'+'第 '+x.id.slice(3)+' 题 · '+esc(chapters[x.c-1])+'</div><h2>'+rich(x.q)+'</h2>'+
  x.o.map((v,i)=>{let l=letters[i],chosen=sel.includes(l),yes=answer&&x.a.includes(l),state=answer?(yes?'yes':chosen?'no':''):chosen?'picked':''
  return B('pick:'+l,'<b>'+l+'</b><span>'+rich(v)+'</span>'+(state?icon(state==='no'?'x':'check'):''),'choice '+state,!!answer)}).join('')+
- (answer?'<article class="'+(ok?'yes':'no')+'"><b>'+(ok?'回答正确　正确答案 ':'回答错误　正确答案 ')+x.a+'　你的选择 '+answer+'</b>'+(x.e?'<p><strong>解析</strong>　'+rich(x.e)+'</p>':'')+'</article>':multi?B('submit','提交答案','primary submit',!sel):'')+
+ (answer?'<article class="'+(ok?'yes':'no')+'"><b>'+(x.id==='pta31'?(ok?'与参考答案一致　参考答案 ':'与参考答案不同　参考答案 '):(ok?'回答正确　正确答案 ':'回答错误　正确答案 '))+x.a+'　你的选择 '+answer+'</b>'+(x.e?'<p><strong>解析</strong>　'+rich(x.e)+'</p>':'')+'</article>':multi?B('submit','提交答案','primary submit',!sel):'')+
  '<div class="line actions">'+B('toggle:star:'+id,icon('star')+(r.star?'已收藏':'收藏'),r.star?'gold':'')+B('toggle:cut:'+id,icon('cut')+(r.cut?'恢复':'斩题'),'')+B('prev',icon('left')+'上一题','soft',!s.pos)+B('next',(s.pos===s.ids.length-1?'结束':'下一题')+icon('right'),'primary')+'</div></section><div class="line hint"><small>键盘 A–D 选择 · Enter 提交 · ← → 切题</small>'+B('auto','自动跳题 '+(db.prefs.auto?db.prefs.delay+' 秒':'已关'),'text')+'</div>')
  if(top)scrollTo(0,0)
 }
